@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:activiti="http://activiti.org/bpmn"
+             xsi:schemaLocation="http://www.omg.org/spec/BPMN/20100524/MODEL http://www.omg.org/spec/BPMN/2.0/20100524/BPMN20.xsd
+                             http://activiti.org/bpmn http://activiti.org/schema/activiti-bpmn.xsd"
+             id="myleaveDefinitions"
+             targetNamespace="http://activiti.org/examples">
+
+    <process id="leaveProcess" name="请假流程" isExecutable="true">
+
+        <startEvent id="startEvent1"/>
+
+        <sequenceFlow id="flow1" sourceRef="startEvent1" targetRef="applyLeave"/>
+
+        <userTask id="applyLeave" name="申请请假" activiti:assignee="${employee}"/>
+
+        <sequenceFlow id="flow2" sourceRef="applyLeave" targetRef="managerApproval"/>
+
+        <userTask id="managerApproval" name="经理审批" activiti:assignee="${manager}"/>
+
+        <sequenceFlow id="flow3" sourceRef="managerApproval" targetRef="decision"/>
+
+        <exclusiveGateway id="decision"/>
+
+        <sequenceFlow id="flow4" sourceRef="decision" targetRef="endEventApproved">
+            <conditionExpression xsi:type="tFormalExpression">${approved}</conditionExpression>
+        </sequenceFlow>
+
+        <sequenceFlow id="flow5" sourceRef="decision" targetRef="endEventRejected">
+            <conditionExpression xsi:type="tFormalExpression">${!approved}</conditionExpression>
+        </sequenceFlow>
+
+        <endEvent id="endEventApproved" name="审批通过"/>
+
+        <endEvent id="endEventRejected" name="审批拒绝"/>
+
+    </process>
+
+</definitions>

@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.DesignMapper">
+    
+    <resultMap type="Design" id="DesignResult">
+        <result property="id"    column="id"    />
+        <result property="shopId"    column="shopId"    />
+        <result property="clientId"    column="clientId"    />
+        <result property="upTime"    column="upTime"    />
+        <result property="shopName"    column="shopName"    />
+        <result property="nickName"    column="nickName"    />
+        <result property="nowType"    column="nowType"    />
+        <result property="startTime"    column="startTime"    />
+        <result property="upTimeToTodayDays"    column="upTimeToTodayDays"    />
+        <result property="startTimeToTodayDays"    column="startTimeToTodayDays"    />
+    </resultMap>
+
+    <sql id="selectDesignVo">
+        select id, shopId, clientId, upTime, nowType, startTime from design
+    </sql>
+
+    <select id="selectDesignList" parameterType="Design" resultMap="DesignResult">
+        select
+        a.id,
+        a.shopId,
+        a.clientId,
+        a.upTime,
+        a.nowType,
+        a.startTime,
+        b.name as shopName,
+        d.nick_name as nickName,
+        DATEDIFF(CURDATE(), a.upTime) as upTimeToTodayDays,
+        DATEDIFF(CURDATE(), a.startTime) as startTimeToTodayDays
+        from design  a
+        left join shop b on a.shopId = b.id
+        left join client c on c.id = a.clientId
+        left join sys_user d on c.userId = d.user_id
+        <where>  
+            <if test="shopId != null "> and a.shopId = #{shopId}</if>
+            <if test="clientId != null "> and a.clientId = #{clientId}</if>
+            <if test="nowType != null "> and a.nowType = #{nowType}</if>
+        </where>
+        order by a.startTime desc
+    </select>
+    
+    <select id="selectDesignById" parameterType="Long" resultMap="DesignResult">
+        select
+            a.id,
+            a.shopId,
+            a.clientId,
+            a.upTime,
+            a.nowType,
+            a.startTime,
+            b.name as shopName,
+            d.nick_name as nickName,
+            DATEDIFF(CURDATE(), a.upTime) as upTimeToTodayDays,
+            DATEDIFF(CURDATE(), a.startTime) as startTimeToTodayDays
+        from design  a
+                 left join shop b on a.shopId = b.id
+                 left join client c on c.id = a.clientId
+                 left join sys_user d on c.userId = d.user_id
+        where a.id = #{id}
+    </select>
+
+
+    <select id="selectDesignByShopId" parameterType="Long" resultMap="DesignResult">
+        select
+            a.id,
+            a.shopId,
+            a.clientId,
+            a.upTime,
+            a.nowType,
+            a.startTime,
+            b.name as shopName,
+            d.nick_name as nickName,
+            DATEDIFF(CURDATE(), a.upTime) as upTimeToTodayDays,
+            DATEDIFF(CURDATE(), a.startTime) as startTimeToTodayDays
+        from design  a
+                 left join shop b on a.shopId = b.id
+                 left join client c on c.id = a.clientId
+                 left join sys_user d on c.userId = d.user_id
+        where a.shopId = #{shopId}
+
+    </select>
+
+    <insert id="insertDesign" parameterType="Design" useGeneratedKeys="true" keyProperty="id">
+        insert into design
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="shopId != null">shopId,</if>
+            <if test="clientId != null">clientId,</if>
+            <if test="upTime != null">upTime,</if>
+            <if test="nowType != null">nowType,</if>
+            <if test="startTime != null">startTime,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="shopId != null">#{shopId},</if>
+            <if test="clientId != null">#{clientId},</if>
+            <if test="upTime != null">#{upTime},</if>
+            <if test="nowType != null">#{nowType},</if>
+            <if test="startTime != null">#{startTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateDesign" parameterType="Design">
+        update design
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="shopId != null">shopId = #{shopId},</if>
+            <if test="clientId != null">clientId = #{clientId},</if>
+            <if test="upTime != null">upTime = #{upTime},</if>
+            <if test="nowType != null">nowType = #{nowType},</if>
+            <if test="startTime != null">startTime = #{startTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteDesignById" parameterType="Long">
+        delete from design where id = #{id}
+    </delete>
+
+    <delete id="deleteDesignByIds" parameterType="String">
+        delete from design where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="wxDesignList" resultType="com.ruoyi.system.domain.vo.WxDesignDataVO">
+        SELECT
+            a.id as designId,
+            b.address as shopAddress,
+            b.`name` as shopName,
+            c.phone as phone,
+            c.`name` as clientName
+        FROM
+            design a
+                LEFT JOIN shop b ON a.shopId = b.id
+                LEFT JOIN client c on a.clientId = c.id
+    </select>
+</mapper>

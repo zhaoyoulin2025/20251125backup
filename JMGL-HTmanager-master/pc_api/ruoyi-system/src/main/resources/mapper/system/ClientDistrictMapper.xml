@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.ClientDistrictMapper">
+
+    <delete id="deleteRepeatData">
+        DELETE t1
+        FROM client_district t1
+        INNER JOIN client_district t2
+        WHERE
+    t1.user_id = t2.user_id AND
+    t1.business_district_id = t2.business_district_id AND
+    t1.id > t2.id
+    </delete>
+
+
+    <select id="queryClientDistrict" resultType="com.ruoyi.system.domain.BusinessDistrict">
+        SELECT
+            b.id,
+            b.name,
+            b.address,
+            b.region
+        FROM
+            client_district a
+                LEFT JOIN business_district b ON a.business_district_id = b.id
+        where a.user_id = #{district.userId}
+        <if test="district.name != null  and district.name != ''"> AND b.name LIKE CONCAT('%', #{district.name}, '%')</if>
+    </select>
+
+</mapper>

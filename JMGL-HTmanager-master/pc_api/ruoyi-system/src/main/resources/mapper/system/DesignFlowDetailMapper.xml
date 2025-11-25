@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.DesignFlowDetailMapper">
+    
+    <resultMap type="DesignFlowDetail" id="DesignFlowDetailResult">
+        <result property="id"    column="id"    />
+        <result property="startTime"    column="startTime"    />
+        <result property="planTime"    column="planTime"    />
+        <result property="finishTime"    column="finishTime"    />
+        <result property="designType"    column="designType"    />
+        <result property="remark"    column="remark"    />
+        <result property="updateId"    column="updateId"    />
+        <result property="desginId"    column="desginId"    />
+        <result property="updateName"    column="updateName"    />
+    </resultMap>
+
+    <sql id="selectDesignFlowDetailVo">
+        select id, startTime, planTime, finishTime, designType, remark, updateId,desginId from design_flow_detail
+    </sql>
+
+    <select id="selectDesignFlowDetailList" parameterType="DesignFlowDetail" resultMap="DesignFlowDetailResult">
+        SELECT
+            d.*,
+            u.nick_name AS updateName
+        FROM design_flow_detail d
+                 LEFT JOIN sys_user u ON d.updateId = u.user_id
+        WHERE d.desginId = #{designId}
+    </select>
+    
+    <select id="selectDesignFlowDetailById" parameterType="Long" resultMap="DesignFlowDetailResult">
+        <include refid="selectDesignFlowDetailVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertDesignFlowDetail" parameterType="DesignFlowDetail" useGeneratedKeys="true" keyProperty="id">
+        insert into design_flow_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="desginId != null">desginId,</if>
+            <if test="startTime != null">startTime,</if>
+            <if test="planTime != null">planTime,</if>
+            <if test="finishTime != null">finishTime,</if>
+            <if test="designType != null">designType,</if>
+            <if test="remark != null">remark,</if>
+            <if test="updateId != null">updateId,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="desginId != null">#{desginId},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="planTime != null">#{planTime},</if>
+            <if test="finishTime != null">#{finishTime},</if>
+            <if test="designType != null">#{designType},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="updateId != null">#{updateId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateDesignFlowDetail" parameterType="DesignFlowDetail">
+        update design_flow_detail
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="startTime != null">startTime = #{startTime},</if>
+            <if test="planTime != null">planTime = #{planTime},</if>
+            <if test="finishTime != null">finishTime = #{finishTime},</if>
+            <if test="designType != null">designType = #{designType},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateId != null">updateId = #{updateId},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteDesignFlowDetailById" parameterType="Long">
+        delete from design_flow_detail where id = #{id}
+    </delete>
+
+    <delete id="deleteDesignFlowDetailByIds" parameterType="String">
+        delete from design_flow_detail where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
